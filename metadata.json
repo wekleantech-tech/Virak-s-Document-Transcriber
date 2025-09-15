@@ -1,0 +1,6 @@
+{
+  "name": "Virak's Document Transcriber",
+  "description": "An AI agent that accurately transcribes text from images and PDFs in English and Khmer.",
+  "requestFramePermissions": [],
+  "prompt": ""
+}
