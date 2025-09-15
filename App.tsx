@@ -4,10 +4,12 @@ import LanguageSelector from './components/LanguageSelector';
 import TranscriptionResult from './components/TranscriptionResult';
 import Spinner from './components/Spinner';
 import Logo from './components/Logo';
+import History from './components/History';
 import { transcribeDocument } from './services/geminiService';
-import { Status } from './types';
+import { Status, TranscriptionHistoryItem } from './types';
 import { SUPPORTED_LANGUAGES } from './constants';
 import { useTelegram } from './hooks/useTelegram';
+import { useHistory } from './hooks/useHistory';
 
 const App: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
@@ -16,8 +18,8 @@ const App: React.FC = () => {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
   
-  // Initializes and sets up the Telegram Web App environment (theming, etc.)
   useTelegram();
+  const { history, addHistoryItem, deleteHistoryItem, clearHistory } = useHistory();
 
   const handleFileSelect = useCallback((selectedFile: File) => {
     setFile(selectedFile);
@@ -50,8 +52,17 @@ const App: React.FC = () => {
     } else {
         setStatus('success');
         setTranscription(result);
+        addHistoryItem({ fileName: file.name, text: result });
     }
-  }, [file, language]);
+  }, [file, language, addHistoryItem]);
+
+  const handleSelectHistoryItem = useCallback((item: TranscriptionHistoryItem) => {
+    setFile(null);
+    setTranscription(item.text);
+    setStatus('idle');
+    setError(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const isLoading = status === 'loading';
 
@@ -93,6 +104,13 @@ const App: React.FC = () => {
         <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
             <TranscriptionResult text={transcription} status={status} />
         </div>
+
+        <History
+            history={history}
+            onSelectItem={handleSelectHistoryItem}
+            onDeleteItem={deleteHistoryItem}
+            onClearAll={clearHistory}
+        />
     </div>
   );
 };

@@ -5,3 +5,10 @@ export interface Language {
 }
 
 export type Status = 'idle' | 'loading' | 'success' | 'error';
+
+export interface TranscriptionHistoryItem {
+  id: number;
+  fileName: string;
+  text: string;
+  date: string;
+}
